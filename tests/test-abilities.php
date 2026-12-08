@@ -232,7 +232,8 @@ chk(
 
 chk(
 	'the default capability is upload_files, not read',
-	str_contains( (string) body_of( $src, 'function jpkcom_gutenberg_img_alt_ability_capability(' ), "'upload_files'" ),
+	str_contains( (string) body_of( $src, 'function jpkcom_gutenberg_img_alt_ability_capability_name(' ), "'upload_files'" )
+		&& str_contains( (string) body_of( $src, 'function jpkcom_gutenberg_img_alt_ability_capability(' ), 'jpkcom_gutenberg_img_alt_ability_capability_name(' ),
 	'This enumerates the media library, where file names and unattached uploads are editorial internals. `read` would let every subscriber walk it.'
 );
 
