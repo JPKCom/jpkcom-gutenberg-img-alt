@@ -632,6 +632,10 @@ if ( ! function_exists( function: 'jpkcom_gutenberg_img_alt_ability_list_inner' 
 		// carries a case-insensitive collation, so '^[bid]' would also take 'I:42;',
 		// which is text to is_serialized(). REGEXP BINARY would fix that on MariaDB
 		// but is an error on MySQL 8. Codes: a=97 O=79 E=69, b=98 i=105 d=100.
+		//
+		// Empty, "0" and "N;" are compared by LENGTH() and HEX() for the same
+		// reason: to the collation a non-breaking space equals the empty string,
+		// "0 " equals "0" and "n;" equals "N;", and all of those are injected.
 		$text = 'm.meta_value';
 
 		foreach ( [ "\t", "\n", "\r", "\0", "\x0B" ] as $blank ) {
@@ -645,8 +649,8 @@ if ( ! function_exists( function: 'jpkcom_gutenberg_img_alt_ability_list_inner' 
 		$where = "p.post_type = 'attachment'
 			AND p.post_mime_type LIKE 'image/%%'
 			AND p.post_status IN ( 'inherit', 'publish' )
-			AND ( m.meta_id IS NULL OR {$text} = '' OR m.meta_value = '0'
-				OR {$text} = 'N;'
+			AND ( m.meta_id IS NULL OR LENGTH( {$text} ) = 0 OR HEX( m.meta_value ) = '30'
+				OR HEX( {$text} ) = '4E3B'
 				OR ( ASCII( {$text} ) IN ( 97, 79, 69 )
 					AND {$text} REGEXP '^.:[0-9]+:'
 					AND RIGHT( {$text}, 1 ) IN ( ';', '}' ) )

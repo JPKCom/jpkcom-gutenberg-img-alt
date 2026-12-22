@@ -162,7 +162,9 @@ so `'^[bid]'` would also match `I:42;`, which is text to PHP. `REGEXP BINARY` wo
 MariaDB but is an error on MySQL 8 (ICU). Checked against MariaDB 11.8 with the PHP rule over 21
 values, zero disagreements; not run on MySQL. Known residue: the collation still makes `[0-9.E+-]`
 accept a lowercase `e`, so an alt typed as e.g. `d:1e5;` would be listed although it injects.
-That errs towards reporting, never towards a false all-clear.
+The equality checks go through `LENGTH()` and
+`HEX()` (since 1.3.0), because the collation also takes a non-breaking or zero-width space for an empty string and `0 ` for `0`.
+The residue errs towards reporting, never towards a false all-clear.
 
 SQL's `TRIM()` strips only spaces, PHP's `trim()` also tab, LF, CR, NUL and vertical tab. The value therefore runs through five nested `REPLACE()` before `TRIM()` (since 1.3.0; before, an alt of only tabs was not listed although nothing is injected for it). `REGEXP_REPLACE()` would be shorter but does not exist on MySQL 5.7. The characters are string literals and not `CHAR(9)`: that is a binary string, and MySQL 8 refuses a binary operand in `REGEXP`. `count` and `list` share the condition. `tests/test-list-query.php` runs the real statement on SQLite against the predicate; also compared with the PHP rule on MariaDB 11.8, not run on MySQL.
 

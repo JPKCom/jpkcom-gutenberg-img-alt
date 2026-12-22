@@ -45,7 +45,7 @@ The plugin takes the alt text of every Image block from the media library when t
 
 ### 1.3.0 (unreleased)
 * Fixed: an image marked as decorative in the Image block (new in WordPress 7.2) received the alt text of the media library anyway, against the editor's choice. Such an image now keeps its empty alt attribute. Images with an empty alt text but without the mark, and all images saved before WordPress 7.2, behave as before
-* Fixed: the ability `jpkcom-gutenberg-img-alt/list-images-missing-alt` did not list images whose alt text consists only of tabs or line breaks, which an import can leave behind. The plugin inserts nothing for them, so they belong in the list
+* Fixed: the ability `jpkcom-gutenberg-img-alt/list-images-missing-alt` did not list images whose alt text consists only of tabs or line breaks, which an import can leave behind. The plugin inserts nothing for them, so they belong in the list. In return, an alt text that is only a non-breaking or zero-width space, or a `0` followed by a space, is no longer listed, because the plugin does insert it
 * Changed: the description of the ability mentions decorative images
 
 ### 1.2.4
