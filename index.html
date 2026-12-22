@@ -36,7 +36,7 @@ Alt-Attribute<br />
 https://github.com/JPKCom/jpkcom-gutenberg-img-alt<br />
 <strong>Description:</strong> SEO-friendly, dynamic updates for image
 block alt-attribute texts.<br />
-<strong>Version:</strong> 1.2.4<br />
+<strong>Version:</strong> 1.3.0<br />
 <strong>Author:</strong> Jean Pierre Kolb <a href="mailto:jpk@jpkc.com"
 class="email">jpk@jpkc.com</a><br />
 <strong>Author URI:</strong> https://www.jpkc.com<br />
@@ -45,7 +45,7 @@ class="email">jpk@jpkc.com</a><br />
 <strong>Requires at least:</strong> 7.0<br />
 <strong>Tested up to:</strong> 7.2<br />
 <strong>Requires PHP:</strong> 8.3<br />
-<strong>Stable tag:</strong> 1.2.4<br />
+<strong>Stable tag:</strong> 1.3.0<br />
 <strong>License:</strong> GPL-2.0-or-later<br />
 <strong>License URI:</strong>
 https://www.gnu.org/licenses/gpl-2.0.html<br />
@@ -56,6 +56,16 @@ texts.</p>
 <h2 id="description">Description</h2>
 <p>SEO-friendly, dynamic updates for image block alt-attribute
 texts.</p>
+<p>The plugin takes the alt text of every Image block from the media
+library when the page is rendered. Changing the alt text there changes
+it in all posts that use the image; an alt text entered in the block
+itself is replaced. If the media library has no alt text, the block
+stays as it is.</p>
+<p>A block in which the image is <strong>marked as decorative</strong>
+(WordPress 7.2, option <em>Mark as decorative</em> in the block
+settings) keeps its empty alt attribute. An image that only has an empty
+alt text in the block, without that mark, still receives the text of the
+media library.</p>
 <h3 id="documentation">Documentation</h3>
 <p><strong>API Documentation:</strong> Complete PHPDoc-generated API
 documentation is available at: <a
@@ -69,7 +79,41 @@ file. Click ‘Install Now’.</li>
 <li>Click ‘Activate’ to use the plugin right away.</li>
 </ol>
 <h2 id="changelog">Changelog</h2>
-<h3 id="section">1.2.4</h3>
+<h3 id="section">1.3.0</h3>
+<ul>
+<li>Fixed: an image marked as decorative in the Image block (new in
+WordPress 7.2) received the alt text of the media library anyway,
+against the editor’s choice. Such an image now keeps its empty alt
+attribute. Images with an empty alt text but without the mark, and all
+images saved before WordPress 7.2, behave as before</li>
+<li>Fixed: the ability
+<code>jpkcom-gutenberg-img-alt/list-images-missing-alt</code> did not
+list images whose alt text consists only of tabs or line breaks, which
+an import can leave behind. The plugin inserts nothing for them, so they
+belong in the list. In return, an alt text that is only a non-breaking
+or zero-width space, or a <code>0</code> followed by a space, is no
+longer listed, because the plugin does insert it</li>
+<li>Changed: the description of the ability mentions decorative
+images</li>
+<li>Fixed: every JPKCom plugin looked up the address of the update
+server on every page view. That normally takes milliseconds, but while
+the name service (DNS) of the server did not answer, each plugin delayed
+every page by up to ten seconds. The lookup now only happens when
+updates are actually requested (updater 1.5.2)</li>
+<li>Fixed: after a failed request to the update server, “View details”
+and a clicked update of a JPKCom plugin were refused for up to an hour
+with a message about a failed security verification, and
+<code>wp plugin update &lt;plugin&gt;</code> answered “already updated”.
+All three now ask the server again, and say that the update information
+is not available if that is the reason;
+<code>wp plugin update &lt;plugin&gt;</code> then ends with an error
+(exit code 1) instead of success. The checksum check of every package is
+unchanged</li>
+<li>Added: “Check again” on the Updates screen now also asks for new
+versions of the JPKCom plugins. Until now a new release could take up to
+30 hours to appear there</li>
+</ul>
+<h3 id="section-1">1.2.4</h3>
 <ul>
 <li>Added: on WordPress 7.2 the ability declares the capability it needs
 (<code>upload_files</code>, or what the
@@ -87,7 +131,7 @@ release package, which would have replaced the working tree. WordPress
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.2 (tested
 against 7.2-RC6), and tested with WP-CLI 3.0.1</li>
 </ul>
-<h3 id="section-1">1.2.3</h3>
+<h3 id="section-2">1.2.3</h3>
 <ul>
 <li>Added: updates for inactive JPKCom plugins. WordPress never runs the
 code of a deactivated plugin, so its own updater never ran and it was
@@ -110,14 +154,14 @@ the renamed folder. Update information is fetched only for users who can
 update plugins, in WordPress’s update cron and in WP-CLI, never for
 anonymous visitors</li>
 </ul>
-<h3 id="section-2">1.2.2</h3>
+<h3 id="section-3">1.2.2</h3>
 <ul>
 <li>Added: a plugin icon. The update manifest now points WordPress to
 the JPKCom logo, so the Updates screen (Dashboard → Updates) shows it
 next to this plugin instead of the generic pattern wordpress.org
 generates from the slug</li>
 </ul>
-<h3 id="section-3">1.2.1</h3>
+<h3 id="section-4">1.2.1</h3>
 <ul>
 <li>Security: the plugin header now carries
 <code>Update URI: https://github.com/JPKCom/jpkcom-gutenberg-img-alt</code>.
@@ -137,7 +181,7 @@ executing whatever phpdoc.org serves that day. No effect on the shipped
 plugin</li>
 <li>CI: <code>shivammathur/setup-php</code> pinned to 2.40.0</li>
 </ul>
-<h3 id="section-4">1.2.0</h3>
+<h3 id="section-5">1.2.0</h3>
 <ul>
 <li>Changed: the alt text is now set with WordPress’ HTML Tag Processor
 (<code>WP_HTML_Tag_Processor</code>) instead of a regular expression.
@@ -179,7 +223,7 @@ between the ability and the injection now also covers serialised arrays,
 objects, integers, booleans and <code>null</code>, serialised strings,
 and text that only looks serialised</li>
 </ul>
-<h3 id="section-5">1.1.0</h3>
+<h3 id="section-6">1.1.0</h3>
 <ul>
 <li>Added: a read-only WordPress Ability,
 <code>jpkcom-gutenberg-img-alt/list-images-missing-alt</code>, so an AI
@@ -208,7 +252,7 @@ headers, plus a translation template. The plugin had no translatable
 text at all before this release</li>
 <li>Changed: WordPress 7.0 is now the minimum</li>
 </ul>
-<h3 id="section-6">1.0.9</h3>
+<h3 id="section-7">1.0.9</h3>
 <ul>
 <li>CI: the release manifest declared <code>"network": true</code> for
 this plugin. The generator fell back to <code>true</code> when the
@@ -225,7 +269,7 @@ regenerated on a tag push</li>
 <code>main</code>. The required status check only ever applied to pull
 requests, so a direct push with bypass rights skipped every check</li>
 </ul>
-<h3 id="section-7">1.0.8</h3>
+<h3 id="section-8">1.0.8</h3>
 <ul>
 <li>Fixed: alt text containing <code>$1</code>, <code>${1}</code>,
 <code>$2</code> or <code>\1</code> corrupted the rendered image tag.
@@ -249,7 +293,7 @@ multiple images per block)</li>
 <code>function_exists()</code> so a duplicate plugin copy cannot trigger
 a redeclare fatal</li>
 </ul>
-<h3 id="section-8">1.0.7</h3>
+<h3 id="section-9">1.0.7</h3>
 <ul>
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.1</li>
 <li>Changed: the bundled updater’s runtime floor now matches the
@@ -261,7 +305,7 @@ and <code>tested</code> now say 6.9 and 7.1. They only apply when the
 README metadata cannot be read, but a stale fallback would have
 published a minimum the plugin no longer supports</li>
 </ul>
-<h3 id="section-9">1.0.6</h3>
+<h3 id="section-10">1.0.6</h3>
 <ul>
 <li>Added: plugin banners (<code>assets/banner-1544x500.avif</code>,
 <code>assets/banner-772x250.avif</code>) — a plain <code>#3c4955</code>
@@ -269,7 +313,7 @@ surface with no lettering. The update manifest already advertised these
 two URLs, but nothing was published under them, so the plugin card in
 wp-admin had a broken banner</li>
 </ul>
-<h3 id="section-10">1.0.5</h3>
+<h3 id="section-11">1.0.5</h3>
 <ul>
 <li>CI: the release step no longer copies the staging directory into
 itself, so the ZIP has no empty
@@ -283,7 +327,7 @@ to full commit SHAs</li>
 <li>CI: security and regression tests now run on every pull request,
 where a plugin has them</li>
 </ul>
-<h3 id="section-11">1.0.4</h3>
+<h3 id="section-12">1.0.4</h3>
 <ul>
 <li>Security: update packages are now verified <em>before</em>
 installation — the verified file is handed to WordPress instead of being
@@ -308,11 +352,11 @@ instead of being retried on every admin request</li>
 <li>Added: CI workflow on every pull request (PHP lint, named-argument
 check, YAML validation, action-pinning guard)</li>
 </ul>
-<h3 id="section-12">1.0.3</h3>
+<h3 id="section-13">1.0.3</h3>
 <ul>
 <li>Docs: linked the published PHPDoc API documentation</li>
 </ul>
-<h3 id="section-13">1.0.2</h3>
+<h3 id="section-14">1.0.2</h3>
 <ul>
 <li>Added secure self-hosted plugin updates via GitHub with SHA256
 checksum verification</li>
@@ -327,11 +371,11 @@ gh-pages on release</li>
 <li>Hardening: enabled <code>declare(strict_types=1)</code> and added
 precise closure parameter/return types</li>
 </ul>
-<h3 id="section-14">1.0.1</h3>
+<h3 id="section-15">1.0.1</h3>
 <ul>
 <li>Replacement bugfix</li>
 </ul>
-<h3 id="section-15">1.0.0</h3>
+<h3 id="section-16">1.0.0</h3>
 <ul>
 <li>Initial Release</li>
 </ul>

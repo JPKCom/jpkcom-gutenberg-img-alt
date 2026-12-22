@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom Gutenberg Image Block Alt-Attribute  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-gutenberg-img-alt  
 **Description:** SEO-friendly, dynamic updates for image block alt-attribute texts.  
-**Version:** 1.2.4  
+**Version:** 1.3.0  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com  
 **Contributors:** JPKCom  
@@ -11,7 +11,7 @@
 **Requires at least:** 7.0  
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
-**Stable tag:** 1.2.4  
+**Stable tag:** 1.3.0  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Update URI:** https://github.com/JPKCom/jpkcom-gutenberg-img-alt
@@ -22,6 +22,10 @@ SEO-friendly, dynamic updates for image block alt-attribute texts.
 ## Description
 
 SEO-friendly, dynamic updates for image block alt-attribute texts.
+
+The plugin takes the alt text of every Image block from the media library when the page is rendered. Changing the alt text there changes it in all posts that use the image; an alt text entered in the block itself is replaced. If the media library has no alt text, the block stays as it is.
+
+A block in which the image is **marked as decorative** (WordPress 7.2, option *Mark as decorative* in the block settings) keeps its empty alt attribute. An image that only has an empty alt text in the block, without that mark, still receives the text of the media library.
 
 
 ### Documentation
@@ -38,6 +42,14 @@ SEO-friendly, dynamic updates for image block alt-attribute texts.
 
 
 ## Changelog
+
+### 1.3.0
+* Fixed: an image marked as decorative in the Image block (new in WordPress 7.2) received the alt text of the media library anyway, against the editor's choice. Such an image now keeps its empty alt attribute. Images with an empty alt text but without the mark, and all images saved before WordPress 7.2, behave as before
+* Fixed: the ability `jpkcom-gutenberg-img-alt/list-images-missing-alt` did not list images whose alt text consists only of tabs or line breaks, which an import can leave behind. The plugin inserts nothing for them, so they belong in the list. In return, an alt text that is only a non-breaking or zero-width space, or a `0` followed by a space, is no longer listed, because the plugin does insert it
+* Changed: the description of the ability mentions decorative images
+* Fixed: every JPKCom plugin looked up the address of the update server on every page view. That normally takes milliseconds, but while the name service (DNS) of the server did not answer, each plugin delayed every page by up to ten seconds. The lookup now only happens when updates are actually requested (updater 1.5.2)
+* Fixed: after a failed request to the update server, "View details" and a clicked update of a JPKCom plugin were refused for up to an hour with a message about a failed security verification, and `wp plugin update <plugin>` answered "already updated". All three now ask the server again, and say that the update information is not available if that is the reason; `wp plugin update <plugin>` then ends with an error (exit code 1) instead of success. The checksum check of every package is unchanged
+* Added: "Check again" on the Updates screen now also asks for new versions of the JPKCom plugins. Until now a new release could take up to 30 hours to appear there
 
 ### 1.2.4
 * Added: on WordPress 7.2 the ability declares the capability it needs (`upload_files`, or what the `jpkcom_gutenberg_img_alt_ability_capability` filter returns) as `required_capabilities`. WordPress checks it before the permission check of the ability, which stays as it is, and the abilities list over REST with `has_required_capabilities=true` shows each user only the abilities they may run. Nothing changes on WordPress 7.0 and 7.1
