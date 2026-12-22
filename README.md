@@ -25,7 +25,7 @@ SEO-friendly, dynamic updates for image block alt-attribute texts.
 
 The plugin takes the alt text of every Image block from the media library when the page is rendered. Changing the alt text there changes it in all posts that use the image; an alt text entered in the block itself is replaced. If the media library has no alt text, the block stays as it is.
 
-**Decorative images:** a block in which the image is marked as decorative (WordPress 7.2, "Mark as decorative" in the block settings) keeps its empty alt attribute. An image that only has an empty alt text in the block, without that mark, still receives the text of the media library.
+A block in which the image is **marked as decorative** (WordPress 7.2, option *Mark as decorative* in the block settings) keeps its empty alt attribute. An image that only has an empty alt text in the block, without that mark, still receives the text of the media library.
 
 
 ### Documentation

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T09:50:11+00:00\n"
+"POT-Creation-Date: 2026-12-22T11:16:12+00:00\n"
 "Project-Id-Version: JPKCom Gutenberg Image Block Alt-Attribute 1.2.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jpkcom-gutenberg-img-alt\n"
 "X-Domain: jpkcom-gutenberg-img-alt\n"
@@ -53,83 +53,83 @@ msgstr ""
 msgid "The input has to be an object, for example {\"per_page\": 50}. Both parameters are optional; calling this ability with no input at all returns the first page."
 msgstr ""
 
-#: includes/abilities.php:762
+#: includes/abilities.php:766
 msgid "List images with no usable alt text"
 msgstr ""
 
-#: includes/abilities.php:763
+#: includes/abilities.php:767
 msgid "Returns the image attachments for which this plugin has nothing to inject into a rendered image block, because the attachment carries no usable alt text. This plugin overwrites an image block's alt attribute with the attachment's alt text at render time, so the attachment is the single source of truth: setting the alt text once fixes every block that uses that image, with no post to re-save. Only blocks in which the image is marked as decorative keep their empty alt; that is set per block, so this list does not show it. Values that look set but are not are included and named: a single \"0\", and text consisting only of spaces, tabs or line breaks, are both treated as absent by the injection."
 msgstr ""
 
-#: includes/abilities.php:777
+#: includes/abilities.php:781
 msgid "Page number, starting at 1."
 msgstr ""
 
-#: includes/abilities.php:783
+#: includes/abilities.php:787
 msgid "Images per page."
 msgstr ""
 
-#: includes/abilities.php:794
+#: includes/abilities.php:798
 msgid "How many image attachments have no usable alt text."
 msgstr ""
 
-#: includes/abilities.php:795
+#: includes/abilities.php:799
 msgid "The page that was returned."
 msgstr ""
 
-#: includes/abilities.php:796
+#: includes/abilities.php:800
 msgid "The page size that was applied after clamping."
 msgstr ""
 
-#: includes/abilities.php:797
+#: includes/abilities.php:801
 msgid "Number of pages available."
 msgstr ""
 
-#: includes/abilities.php:798
+#: includes/abilities.php:802
 msgid "How many image attachments exist in scope altogether, so \"total\" can be read as a proportion. Counts attachments with an image MIME type whose status is inherit or publish; trashed and private ones are out of scope."
 msgstr ""
 
-#: includes/abilities.php:799
+#: includes/abilities.php:803
 msgid "Locale this answer was read in."
 msgstr ""
 
-#: includes/abilities.php:802
+#: includes/abilities.php:806
 msgid "The images on the requested page, newest first."
 msgstr ""
 
-#: includes/abilities.php:806
+#: includes/abilities.php:810
 msgid "Attachment ID. This is what the alt text has to be set on."
 msgstr ""
 
-#: includes/abilities.php:807
+#: includes/abilities.php:811
 msgid "Attachment title. Frequently the file name with the extension removed, and NOT a substitute for alt text."
 msgstr ""
 
-#: includes/abilities.php:808
+#: includes/abilities.php:812
 msgid "File name of the original upload."
 msgstr ""
 
-#: includes/abilities.php:809
+#: includes/abilities.php:813
 msgid "URL of the original file."
 msgstr ""
 
-#: includes/abilities.php:810
+#: includes/abilities.php:814
 msgid "MIME type of the attachment."
 msgstr ""
 
-#: includes/abilities.php:811
+#: includes/abilities.php:815
 msgid "What is stored today, verbatim. Empty for most, but not all: see \"reason\"."
 msgstr ""
 
-#: includes/abilities.php:814
+#: includes/abilities.php:818
 msgid "Why nothing would be injected. \"no_row\" when no alt text was ever saved; \"empty\" when an empty value is stored; \"whitespace_only\" when the stored text is only spaces, tabs or line breaks; \"zero\" when the stored text is the single character 0, which PHP treats as empty and this plugin therefore skips; \"not_text\" when a serialised array, object or other non-text value is stored, which was written by code rather than in the media library."
 msgstr ""
 
-#: includes/abilities.php:862
+#: includes/abilities.php:866
 msgid "JPKCom Media"
 msgstr ""
 
-#: includes/abilities.php:863
+#: includes/abilities.php:867
 msgid "Read-only checks on this site's media library."
 msgstr ""
 
