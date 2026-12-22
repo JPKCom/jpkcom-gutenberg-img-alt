@@ -23,6 +23,10 @@ SEO-friendly, dynamic updates for image block alt-attribute texts.
 
 SEO-friendly, dynamic updates for image block alt-attribute texts.
 
+The plugin takes the alt text of every Image block from the media library when the page is rendered. Changing the alt text there changes it in all posts that use the image; an alt text entered in the block itself is replaced. If the media library has no alt text, the block stays as it is.
+
+**Decorative images:** a block in which the image is marked as decorative (WordPress 7.2, "Mark as decorative" in the block settings) keeps its empty alt attribute. An image that only has an empty alt text in the block, without that mark, still receives the text of the media library.
+
 
 ### Documentation
 
@@ -38,6 +42,11 @@ SEO-friendly, dynamic updates for image block alt-attribute texts.
 
 
 ## Changelog
+
+### 1.3.0 (unreleased)
+* Fixed: an image marked as decorative in the Image block (new in WordPress 7.2) received the alt text of the media library anyway, against the editor's choice. Such an image now keeps its empty alt attribute. Images with an empty alt text but without the mark, and all images saved before WordPress 7.2, behave as before
+* Fixed: the ability `jpkcom-gutenberg-img-alt/list-images-missing-alt` did not list images whose alt text consists only of tabs or line breaks, which an import can leave behind. The plugin inserts nothing for them, so they belong in the list
+* Changed: the description of the ability mentions decorative images
 
 ### 1.2.4
 * Added: on WordPress 7.2 the ability declares the capability it needs (`upload_files`, or what the `jpkcom_gutenberg_img_alt_ability_capability` filter returns) as `required_capabilities`. WordPress checks it before the permission check of the ability, which stays as it is, and the abilities list over REST with `has_required_capabilities=true` shows each user only the abilities they may run. Nothing changes on WordPress 7.0 and 7.1

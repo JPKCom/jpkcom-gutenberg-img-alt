@@ -615,6 +615,13 @@ if ( ! function_exists( function: 'jpkcom_gutenberg_img_alt_ability_list_inner' 
 		// single character '0' which PHP treats as empty, or a serialised value
 		// that get_post_meta() turns into something other than a string.
 		//
+		// SQL's TRIM() only knows the space, PHP's trim() also takes tab, line
+		// feed, carriage return, NUL and vertical tab. $text is the value without
+		// those five, so that what is left for TRIM() is the same question. They
+		// go everywhere in the value, not only at its ends; that changes no
+		// answer here except for a value like "i:4<tab>2;", which is text to PHP
+		// and is listed nevertheless.
+		//
 		// The last group mirrors is_serialized() in strict mode for every type
 		// except 's' (a serialised string unserialises to text): 'N;', a/O/E with
 		// a length prefix and a closing ';' or '}', and b/i/d scalars. Text an
@@ -625,16 +632,26 @@ if ( ! function_exists( function: 'jpkcom_gutenberg_img_alt_ability_list_inner' 
 		// carries a case-insensitive collation, so '^[bid]' would also take 'I:42;',
 		// which is text to is_serialized(). REGEXP BINARY would fix that on MariaDB
 		// but is an error on MySQL 8. Codes: a=97 O=79 E=69, b=98 i=105 d=100.
+		$text = 'm.meta_value';
+
+		foreach ( [ "\t", "\n", "\r", "\0", "\x0B" ] as $blank ) {
+
+			$text = "REPLACE( {$text}, '" . esc_sql( $blank ) . "', '' )";
+
+		}
+
+		$text = "TRIM( {$text} )";
+
 		$where = "p.post_type = 'attachment'
 			AND p.post_mime_type LIKE 'image/%%'
 			AND p.post_status IN ( 'inherit', 'publish' )
-			AND ( m.meta_id IS NULL OR TRIM( m.meta_value ) = '' OR m.meta_value = '0'
-				OR TRIM( m.meta_value ) = 'N;'
-				OR ( ASCII( TRIM( m.meta_value ) ) IN ( 97, 79, 69 )
-					AND TRIM( m.meta_value ) REGEXP '^.:[0-9]+:'
-					AND RIGHT( TRIM( m.meta_value ), 1 ) IN ( ';', '}' ) )
-				OR ( ASCII( TRIM( m.meta_value ) ) IN ( 98, 105, 100 )
-					AND TRIM( m.meta_value ) REGEXP '^.:[0-9.E+-]+;$' ) )";
+			AND ( m.meta_id IS NULL OR {$text} = '' OR m.meta_value = '0'
+				OR {$text} = 'N;'
+				OR ( ASCII( {$text} ) IN ( 97, 79, 69 )
+					AND {$text} REGEXP '^.:[0-9]+:'
+					AND RIGHT( {$text}, 1 ) IN ( ';', '}' ) )
+				OR ( ASCII( {$text} ) IN ( 98, 105, 100 )
+					AND {$text} REGEXP '^.:[0-9.E+-]+;$' ) )";
 
 		$join = "LEFT JOIN {$wpdb->postmeta} m
 			ON m.post_id = p.ID AND m.meta_key = '_wp_attachment_image_alt'";
@@ -743,7 +760,7 @@ if ( ! function_exists( function: 'jpkcom_gutenberg_img_alt_get_ability_definiti
 
 			'jpkcom-gutenberg-img-alt/list-images-missing-alt' => [
 				'label'       => __( 'List images with no usable alt text', 'jpkcom-gutenberg-img-alt' ),
-				'description' => __( 'Returns the image attachments for which this plugin has nothing to inject into a rendered image block, because the attachment carries no usable alt text. This plugin overwrites an image block\'s alt attribute with the attachment\'s alt text at render time, so the attachment is the single source of truth: setting the alt text once fixes every block that uses that image, with no post to re-save. Values that look set but are not are included and named: a single "0", and text consisting only of spaces, are both treated as absent by the injection.', 'jpkcom-gutenberg-img-alt' ),
+				'description' => __( 'Returns the image attachments for which this plugin has nothing to inject into a rendered image block, because the attachment carries no usable alt text. This plugin overwrites an image block\'s alt attribute with the attachment\'s alt text at render time, so the attachment is the single source of truth: setting the alt text once fixes every block that uses that image, with no post to re-save. Only blocks in which the image is marked as decorative keep their empty alt; that is set per block, so this list does not show it. Values that look set but are not are included and named: a single "0", and text consisting only of spaces, tabs or line breaks, are both treated as absent by the injection.', 'jpkcom-gutenberg-img-alt' ),
 				'category'    => JPKCOM_GUTENBERG_IMG_ALT_ABILITY_CATEGORY,
 
 				'input_schema' => [
@@ -794,7 +811,7 @@ if ( ! function_exists( function: 'jpkcom_gutenberg_img_alt_get_ability_definiti
 									'stored_alt' => [ 'type' => 'string', 'description' => __( 'What is stored today, verbatim. Empty for most, but not all: see "reason".', 'jpkcom-gutenberg-img-alt' ) ],
 									'reason'     => [
 										'type'        => 'string',
-										'description' => __( 'Why nothing would be injected. "no_row" when no alt text was ever saved; "empty" when an empty value is stored; "whitespace_only" when the stored text is only spaces; "zero" when the stored text is the single character 0, which PHP treats as empty and this plugin therefore skips; "not_text" when a serialised array, object or other non-text value is stored, which was written by code rather than in the media library.', 'jpkcom-gutenberg-img-alt' ),
+										'description' => __( 'Why nothing would be injected. "no_row" when no alt text was ever saved; "empty" when an empty value is stored; "whitespace_only" when the stored text is only spaces, tabs or line breaks; "zero" when the stored text is the single character 0, which PHP treats as empty and this plugin therefore skips; "not_text" when a serialised array, object or other non-text value is stored, which was written by code rather than in the media library.', 'jpkcom-gutenberg-img-alt' ),
 										'enum'        => [ 'no_row', 'empty', 'whitespace_only', 'zero', 'not_text' ],
 									],
 								],

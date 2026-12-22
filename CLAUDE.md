@@ -19,11 +19,16 @@ Main file (jpkcom-gutenberg-img-alt.php)
 ├── JPKCOM_GUTENBERG_IMG_ALT_VERSION constant
 ├── init @ priority 5: boot JPKComGitPluginUpdater
 └── render_block_core/image filter (priority 10, 2 args):
+    attrs.isDecorative set → unchanged (WordPress 7.2, since 1.3.0)
     attrs.id → get_post_meta(_wp_attachment_image_alt)
     → string, not empty → WP_HTML_Tag_Processor sets alt on the first <img>
 ```
 
 The callback is typed `( string $block_content, array $block ): string`. The attachment id is cast to `int`.
+
+### Decorative images (since 1.3.0)
+
+WordPress 7.2's "Mark as decorative" stores `"isDecorative":true` in the block comment and saves `alt=""` and `role="none"`. The attribute has no HTML source, so `$block['attrs']['isDecorative']` is reliable; switching it off removes it. The filter returns such a block unchanged. Everything else with an empty alt still gets the attachment's text: before 7.2 an empty alt could not be told apart from a forgotten one, and filling it is the purpose of the plugin. The ability works on attachments, not on blocks, so it does not know about the mark; its description says so.
 
 ### Why the HTML Tag Processor and not a regular expression (since 1.2.0)
 
@@ -35,7 +40,7 @@ real one; and an image without `alt` could never get one. `WP_HTML_Tag_Processor
 and avoids all of that, and `set_attribute()` writes the value literally with its own escaping (it
 also escapes an `&` that already looks like an entity, which `esc_attr()` did not). Only the first
 `<img>` is changed — `core/image` renders exactly one. `tests/test-alt-replacement.php` holds a case for
-each of these; the old regex fails 9 of its 16 cases.
+each of these; the old regex fails 9 of the 16 cases that call the replacer.
 
 ---
 
@@ -158,6 +163,8 @@ MariaDB but is an error on MySQL 8 (ICU). Checked against MariaDB 11.8 with the 
 values, zero disagreements; not run on MySQL. Known residue: the collation still makes `[0-9.E+-]`
 accept a lowercase `e`, so an alt typed as e.g. `d:1e5;` would be listed although it injects.
 That errs towards reporting, never towards a false all-clear.
+
+SQL's `TRIM()` strips only spaces, PHP's `trim()` also tab, LF, CR, NUL and vertical tab. The value therefore runs through five nested `REPLACE()` before `TRIM()` (since 1.3.0; before, an alt of only tabs was not listed although nothing is injected for it). `REGEXP_REPLACE()` would be shorter but does not exist on MySQL 5.7. The characters are string literals and not `CHAR(9)`: that is a binary string, and MySQL 8 refuses a binary operand in `REGEXP`. `count` and `list` share the condition. `tests/test-list-query.php` runs the real statement on SQLite against the predicate; also compared with the PHP rule on MariaDB 11.8, not run on MySQL.
 
 One statement rather than walking the library in PHP: the predicate needs `TRIM()`, which no
 `meta_query` comparison expresses, and a page-by-page PHP filter would make `total` a guess. Scope is
