@@ -18,7 +18,15 @@ if ( ! function_exists( function: 'add_action' ) ) {
 }
 
 if ( ! function_exists( function: 'add_filter' ) ) {
-    function add_filter( mixed ...$args ): void {}
+    function add_filter( string $hook, callable $callback, int $priority = 10, int $accepted_args = 1 ): void {
+        $GLOBALS['jpkcom_filters'][ $hook ] = $callback;
+    }
+}
+
+if ( ! function_exists( function: 'get_post_meta' ) ) {
+    function get_post_meta( int $post_id, string $key = '', bool $single = false ): mixed {
+        return 13 === $post_id && '_wp_attachment_image_alt' === $key ? 'Ornament line' : '';
+    }
 }
 
 if ( ! function_exists( function: 'plugin_dir_path' ) ) {
@@ -145,9 +153,33 @@ foreach ( $cases as $name => $case ) {
     }
 }
 
+// The filter itself, with blocks as parse_blocks() hands them over. Attachment 13
+// has the alt text "Ornament line".
+$plain    = '<figure class="wp-block-image"><img src="line.png" alt="" class="wp-image-13"/></figure>';
+$marked   = '<figure class="wp-block-image"><img src="line.png" alt="" class="wp-image-13" role="none"/></figure>';
+$injected = '<figure class="wp-block-image"><img src="line.png" alt="Ornament line" class="wp-image-13"/></figure>';
+
+$block_cases = [
+    'leaves an image marked as decorative alone' => [ [ 'id' => 13, 'isDecorative' => true ], $marked, $marked ],
+    'fills an empty alt without the mark'        => [ [ 'id' => 13 ], $plain, $injected ],
+    'fills it when the mark was taken off'       => [ [ 'id' => 13, 'isDecorative' => false ], $plain, $injected ],
+    'leaves an image without attachment alone'   => [ [], $plain, $plain ],
+];
+
+foreach ( $block_cases as $name => [ $attrs, $html, $expected ] ) {
+    $actual = $GLOBALS['jpkcom_filters']['render_block_core/image']( $html, [ 'blockName' => 'core/image', 'attrs' => $attrs ] );
+
+    if ( $actual !== $expected ) {
+        $failed++;
+        fwrite( stream: STDERR, data: sprintf( "Failed: %s\nExpected: %s\nActual:   %s\n", $name, $expected, $actual ) );
+    }
+}
+
+$total = count( $cases ) + count( $block_cases );
+
 if ( $failed > 0 ) {
-    fwrite( stream: STDERR, data: sprintf( "%d of %d cases failed.\n", $failed, count( $cases ) ) );
+    fwrite( stream: STDERR, data: sprintf( "%d of %d cases failed.\n", $failed, $total ) );
     exit( 1 );
 }
 
-printf( "OK - %d alt replacement regression tests passed.\n", count( $cases ) );
+printf( "OK - %d alt replacement regression tests passed.\n", $total );

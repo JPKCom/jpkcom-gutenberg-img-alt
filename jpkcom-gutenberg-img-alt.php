@@ -116,14 +116,24 @@ if ( ! function_exists( 'jpkcom_gutenberg_img_alt_replace_alt_attribute' ) ) {
 /**
  * Inject the attachment's alt text into rendered core/image blocks.
  *
+ * An image marked as decorative in the block (WordPress 7.2) keeps its empty
+ * alt: that is the editor's decision for this use of the image. The flag is
+ * stored in the block's attributes and not derived from the markup, so an image
+ * that merely has an empty alt still receives the attachment's text.
+ *
  * @since 1.0.0
  * @since 1.2.0 Hooks render_block_core/image; injects only string values.
+ * @since 1.3.0 Leaves images marked as decorative alone.
  *
  * @param string $block_content The rendered block HTML.
  * @param array  $block         The parsed block, including its attributes.
  * @return string The block HTML with an updated alt attribute when available.
  */
 add_filter( 'render_block_core/image', function( string $block_content, array $block ): string {
+
+    if ( ! empty( $block['attrs']['isDecorative'] ) ) {
+        return $block_content;
+    }
 
     $image_id = (int) ( $block['attrs']['id'] ?? 0 );
 
